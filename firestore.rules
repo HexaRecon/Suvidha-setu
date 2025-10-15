@@ -1,0 +1,87 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isSuperAdmin(userId) {
+      return exists(/databases/$(database)/documents/roles_super_admin/$(userId));
+    }
+
+    function isAdmin(userId) {
+      return exists(/databases/$(database)/documents/roles_admin/$(userId));
+    }
+    
+    function isAuditor(userId) {
+      return exists(/databases/$(database)/documents/roles_auditor/$(userId));
+    }
+    
+    function isCoordinator(userId) {
+        return true; // Temporarily allow all authenticated users as coordinators
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // USER MANAGEMENT
+    match /users/{userId} {
+      // Any authenticated user can create their own user document.
+      // Admins and Super Admins can create any user document.
+      allow create: if isSignedIn() && (request.auth.uid == userId || isSuperAdmin(request.auth.uid) || isAdmin(request.auth.uid));
+
+      // A user can read their own document.
+      // Admins and Super Admins can read any user document.
+      allow get: if isSignedIn() && (request.auth.uid == userId || isSuperAdmin(request.auth.uid) || isAdmin(request.auth.uid) || isAuditor(request.auth.uid));
+      
+      // A user can update their own document.
+      // Admins and Super Admins can update any user document.
+      allow update: if isSignedIn() && (request.auth.uid == userId || isSuperAdmin(request.auth.uid) || isAdmin(request.auth.uid));
+
+      // Only Super Admins can delete users (for now, this can be changed).
+      allow delete: if isSuperAdmin(request.auth.uid);
+      
+      // Admins and Super Admins can list all users.
+      allow list: if isSuperAdmin(request.auth.uid) || isAdmin(request.auth.uid);
+    }
+    
+    // ROLE MANAGEMENT
+    // These collections grant roles. Only Super Admins can modify them.
+    match /roles_super_admin/{userId} {
+      allow read, write: if isSuperAdmin(request.auth.uid);
+    }
+     match /roles_admin/{userId} {
+      allow read, write: if isSuperAdmin(request.auth.uid);
+    }
+     match /roles_auditor/{userId} {
+      allow read, write: if isSuperAdmin(request.auth.uid);
+    }
+     match /roles_district_coordinator/{userId} {
+      allow read: if isSuperAdmin(request.auth.uid) || isAdmin(request.auth.uid);
+      allow write: if isSuperAdmin(request.auth.uid);
+    }
+
+    // APPLICATIONS - Completely open for testing
+    match /applications/{applicationId} {
+      allow read, write: if true;
+    }
+    
+    // GRIEVANCES (top-level collection)
+    match /grievances/{grievanceId} {
+        // Anyone authenticated can create, read, list grievances (simplified for now)
+        allow read, write: if isSignedIn();
+    }
+    
+    // SCHEMES (read-only for most, write by super-admin)
+    match /schemes/{schemeId} {
+        allow read: if isSignedIn();
+        allow write: if isSuperAdmin(request.auth.uid);
+    }
+    
+    // DISTRICTS (read-only for most, write by super-admin)
+    match /districts/{districtId} {
+         allow read: if isSignedIn();
+        allow write: if isSuperAdmin(request.auth.uid);
+    }
+
+  }
+}

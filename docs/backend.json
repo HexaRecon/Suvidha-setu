@@ -1,0 +1,462 @@
+
+{
+  "entities": {
+    "Application": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Application",
+      "type": "object",
+      "description": "Represents an application for a DBT scheme.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Application entity."
+        },
+        "beneficiaryId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Application)"
+        },
+        "schemeId": {
+          "type": "string",
+          "description": "Reference to Scheme. (Relationship: Scheme 1:N Application)"
+        },
+        "applicationDate": {
+          "type": "string",
+          "description": "Date when the application was submitted.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "Current status of the application (e.g., Pending, Approved, Rejected)."
+        },
+        "fraudRiskScore": {
+          "type": "number",
+          "description": "The fraud risk score determined by the AI model."
+        },
+        "beneficiaryDetails": {
+          "type": "object",
+          "properties": {
+            "name": {"type": "string"},
+            "aadhaarNumber": {"type": "string"},
+            "digiLockerId": {"type": "string"},
+            "dateOfBirth": {"type": "string", "format": "date-time"},
+            "address": {"type": "string"}
+          }
+        }
+      },
+      "required": [
+        "id",
+        "beneficiaryId",
+        "schemeId",
+        "applicationDate",
+        "status"
+      ]
+    },
+    "Scheme": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Scheme",
+      "type": "object",
+      "description": "Represents a DBT scheme.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Scheme entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the DBT scheme."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the DBT scheme."
+        },
+        "eligibilityCriteria": {
+          "type": "string",
+          "description": "Eligibility criteria for the scheme."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "eligibilityCriteria"
+      ]
+    },
+    "Transaction": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Transaction",
+      "type": "object",
+      "description": "Represents a financial transaction for a DBT scheme.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Transaction entity."
+        },
+        "applicationId": {
+          "type": "string",
+          "description": "Reference to Application. (Relationship: Application 1:N Transaction)"
+        },
+        "amount": {
+          "type": "number",
+          "description": "Amount of the transaction."
+        },
+        "transactionDate": {
+          "type": "string",
+          "description": "Date of the transaction.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the transaction (e.g., Pending, Successful, Failed)."
+        }
+      },
+      "required": [
+        "id",
+        "applicationId",
+        "amount",
+        "transactionDate",
+        "status"
+      ]
+    },
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the Suvidha Setu platform (e.g., District Coordinator, State Admin, Beneficiary).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "role": {
+          "type": "string",
+          "description": "Role of the user (e.g., District Coordinator, State Admin, beneficiary)."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user. For beneficiaries, this is a dummy email created from their phone number.",
+          "format": "email"
+        },
+        "phoneNumber": {
+            "type": "string",
+            "description": "10-digit phone number of the beneficiary."
+        },
+        "aadhaarNumber": {
+            "type": "string",
+            "description": "12-digit Aadhaar number of the beneficiary."
+        },
+        "districtId": {
+          "type": "string",
+          "description": "Reference to District. (Relationship: District 1:N User)  Null if not applicable"
+        },
+        "dateOfBirth": {
+          "type": "string",
+          "description": "Date of birth of the beneficiary.",
+          "format": "date"
+        },
+        "address": {
+          "type": "string",
+          "description": "Residential address of the beneficiary."
+        }
+      },
+      "required": [
+        "id",
+        "role",
+        "email",
+        "phoneNumber",
+        "aadhaarNumber",
+        "name"
+      ]
+    },
+    "Notification": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Notification",
+      "type": "object",
+      "description": "Represents a notification sent to a beneficiary.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Notification entity."
+        },
+        "beneficiaryId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Notification)"
+        },
+        "message": {
+          "type": "string",
+          "description": "Content of the notification."
+        },
+        "channel": {
+          "type": "string",
+          "description": "Channel through which the notification was sent (e.g., SMS, WhatsApp, Push)."
+        },
+        "sentDate": {
+          "type": "string",
+          "description": "Date when the notification was sent.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "beneficiaryId",
+        "message",
+        "channel",
+        "sentDate"
+      ]
+    },
+    "Grievance": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Grievance",
+      "type": "object",
+      "description": "Represents a grievance submitted by a beneficiary.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Grievance entity."
+        },
+        "beneficiaryId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Grievance)"
+        },
+        "submissionDate": {
+          "type": "string",
+          "description": "Date when the grievance was submitted.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "Current status of the grievance (e.g., Open, In Progress, Resolved)."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the grievance."
+        }
+      },
+      "required": [
+        "id",
+        "beneficiaryId",
+        "submissionDate",
+        "status",
+        "description"
+      ]
+    },
+    "District": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "District",
+      "type": "object",
+      "description": "Represents a district.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the District entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the district."
+        },
+        "state": {
+          "type": "string",
+          "description": "State to which the district belongs."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "state"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "email"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/applications/{applicationId}",
+        "definition": {
+          "entityName": "Application",
+          "schema": {
+            "$ref": "#/backend/entities/Application"
+          },
+          "description": "Stores application data. Includes a denormalized copy of the `districtId` and `beneficiaryId` for authorization independence, enabling efficient listing and filtering by district coordinators and beneficiaries.",
+          "params": [
+            {
+              "name": "applicationId",
+              "description": "Unique identifier for the application."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/schemes/{schemeId}",
+        "definition": {
+          "entityName": "Scheme",
+          "schema": {
+            "$ref": "#/backend/entities/Scheme"
+          },
+          "description": "Stores scheme data.",
+          "params": [
+            {
+              "name": "schemeId",
+              "description": "Unique identifier for the scheme."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/transactions/{transactionId}",
+        "definition": {
+          "entityName": "Transaction",
+          "schema": {
+            "$ref": "#/backend/entities/Transaction"
+          },
+          "description": "Stores transaction data.",
+          "params": [
+            {
+              "name": "transactionId",
+              "description": "Unique identifier for the transaction."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores all user data, including beneficiaries, coordinators, admins, etc. This is the single source of truth for user information.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "Unique identifier for the user (Firebase Auth UID)."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/notifications/{notificationId}",
+        "definition": {
+          "entityName": "Notification",
+          "schema": {
+            "$ref": "#/backend/entities/Notification"
+          },
+          "description": "Stores notifications for a specific user.",
+          "params": [
+            {
+              "name": "notificationId",
+              "description": "Unique identifier for the notification."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/grievances/{grievanceId}",
+        "definition": {
+          "entityName": "Grievance",
+          "schema": {
+            "$ref": "#/backend/entities/Grievance"
+          },
+          "description": "Stores grievances submitted by a specific user.",
+          "params": [
+            {
+              "name": "grievanceId",
+              "description": "Unique identifier for the grievance."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/districts/{districtId}",
+        "definition": {
+          "entityName": "District",
+          "schema": {
+            "$ref": "#/backend/entities/District"
+          },
+          "description": "Stores district data.",
+          "params": [
+            {
+              "name": "districtId",
+              "description": "Unique identifier for the district."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_super_admin/{userId}",
+        "definition": {
+          "entityName": "Role",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "email": { "type": "string" },
+              "name": { "type": "string" }
+            }
+          },
+          "description": "Documents in this collection indicate super_admin role. The existence of a doc grants permissions.",
+          "params": [
+            { "name": "userId", "description": "The user's UID." }
+          ]
+        }
+      },
+       {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "Role",
+           "schema": {
+            "type": "object",
+            "properties": {
+              "email": { "type": "string" },
+              "name": { "type": "string" }
+            }
+          },
+          "description": "Documents in this collection indicate admin role. The existence of a doc grants permissions.",
+          "params": [
+            { "name": "userId", "description": "The user's UID." }
+          ]
+        }
+      },
+       {
+        "path": "/roles_auditor/{userId}",
+        "definition": {
+          "entityName": "Role",
+           "schema": {
+            "type": "object",
+            "properties": {
+              "email": { "type": "string" },
+              "name": { "type": "string" }
+            }
+          },
+          "description": "Documents in this collection indicate auditor role. The existence of a doc grants permissions.",
+          "params": [
+            { "name": "userId", "description": "The user's UID." }
+          ]
+        }
+      },
+       {
+        "path": "/roles_district_coordinator/{userId}",
+        "definition": {
+          "entityName": "Role",
+           "schema": {
+            "type": "object",
+            "properties": {
+              "email": { "type": "string" },
+              "name": { "type": "string" }
+            }
+          },
+          "description": "Documents in this collection indicate district_coordinator role. The existence of a doc grants permissions.",
+          "params": [
+            { "name": "userId", "description": "The user's UID." }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to provide a secure and efficient data model. A central `/users` collection serves as the single source of truth for all user data. For access control, a role-based approach is used. Instead of storing roles directly on the user document for broad access queries (which is an anti-pattern as rules are not filters), separate top-level collections like `/roles_super_admin`, `/roles_admin`, etc., are used. The existence of a document in one of these collections (e.g., `/roles_super_admin/{userId}`) grants the user the corresponding role. This allows security rules to perform a simple and highly efficient `exists()` check, which is much better for performance and cost than a `get()` call. This design ensures that a super-admin can list all users by checking for their own existence in `/roles_super_admin`, while individual users can only access their own data through path-based security rules (e.g., `/users/{userId}`). The `/beneficiaries` collection has been removed to avoid data duplication and simplify the data model. Grievances and Notifications are stored in top-level collections to simplify security rules and queries."
+  }
+}
